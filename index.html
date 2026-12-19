@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#ffb6c8">
+<link rel="manifest" href="manifest.json">
+<title>قندونک</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#fff1c9,#ffdce8 55%,#d9f4ff);color:#623d57;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(100%,440px);background:#fffafc;border:4px solid #fff;border-radius:30px;padding:22px;box-shadow:0 12px 35px #a95f7a30;text-align:center}
+.logo{font-size:44px;margin:0}.subtitle{color:#a65f84;margin:8px 0 18px}.stats{display:flex;justify-content:space-between;gap:8px;margin:16px 0}.pill{background:#fff0c8;padding:10px 13px;border-radius:18px;font-weight:bold}
+.progress{height:10px;background:#f5e1ed;border-radius:20px;overflow:hidden;margin:12px 0 20px}.bar{height:100%;background:#79cba6;width:0;transition:.3s}
+.card{background:#fff0f5;border-radius:24px;padding:20px;margin:15px 0}.emoji{font-size:64px}.scramble{font-size:30px;font-weight:bold;letter-spacing:4px;color:#a65385;margin:10px}
+.hint{background:#eef9ff;border-radius:16px;padding:13px;margin:14px 0;line-height:1.8}
+input{width:100%;padding:15px;border:2px solid #efc6d9;border-radius:15px;font-size:18px;text-align:center;outline:none}
+button{border:0;border-radius:16px;padding:14px 18px;font-size:17px;font-weight:bold;background:#ff91b5;color:white;width:100%;margin-top:12px;cursor:pointer}
+button.secondary{background:#86cdb1;color:#244d40}button:disabled{opacity:.5}
+#feedback{min-height:30px;font-weight:bold;margin:10px}
+footer{font-size:12px;color:#a58a9b;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="app">
+<h1 class="logo">🍬 قندونک 🍬</h1>
+<div class="subtitle">دنیای شیرین حدس کلمه!</div>
+<div class="stats"><div class="pill">⭐ امتیاز: <span id="score">۰</span></div><div class="pill">مرحله: <span id="level">۱</span> از ۱۰</div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<section class="card">
+<div class="emoji" id="emoji">🍎</div>
+<div>حروف به‌هم‌ریخته را مرتب کن!</div>
+<div class="scramble" id="scramble">ب ـ ی ـ س</div>
+</section>
+<div class="hint">💡 <b>راهنما:</b> <span id="hint">یک میوه خوشمزه است.</span></div>
+<input id="answer" placeholder="جوابت را اینجا بنویس" autocomplete="off">
+<div id="feedback" aria-live="polite"></div>
+<button id="check">بررسی جواب ✨</button>
+<button id="next" class="secondary" hidden>مرحله بعدی 🚀</button>
+<footer>قندونک؛ هر جواب درست ۱۰ امتیاز دارد 💖</footer>
+</main>
+<script>
+const qs=[
+["سیب","یک میوه خوشمزه است.","🍎","ب ـ ی ـ س"],
+["مداد","با آن می‌نویسیم.","✏️","د ـ ا ـ م"],
+["خرگوش","گوش‌های بلندی دارد.","🐰","ش ـ و ـ ر ـ گ ـ خ"],
+["پروانه","حشره‌ای رنگارنگ با بال‌های زیباست.","🦋","ه ـ ن ـ ا ـ ر ـ و ـ پ"],
+["خورشید","روزها در آسمان می‌درخشد.","☀️","د ـ ی ـ ش ـ ر ـ و ـ خ"],
+["کتاب","داستان‌ها و دانستنی‌ها در آن هستند.","📚","ب ـ ا ـ ت ـ ک"],
+["باران","از ابرها می‌بارد.","🌧️","ن ـ ا ـ ر ـ ب"],
+["ماهی","در آب زندگی می‌کند.","🐠","ی ـ ه ـ ا ـ م"],
+["ستاره","شب‌ها در آسمان دیده می‌شود.","⭐","ه ـ ر ـ ا ـ ت ـ س"],
+["مدرسه","دانش‌آموزان برای یادگیری به آنجا می‌روند.","🏫","ه ـ س ـ ر ـ د ـ م"]
+];
+let i=0,score=0,solved=false;
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const norm=s=>s.trim().replace(/\s/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک");
+function render(){let q=qs[i];document.getElementById("emoji").textContent=q[2];document.getElementById("hint").textContent=q[1];document.getElementById("scramble").textContent=q[3];document.getElementById("level").textContent=fa(i+1);document.getElementById("score").textContent=fa(score);document.getElementById("bar").style.width=(i/qs.length*100)+"%";document.getElementById("answer").value="";document.getElementById("feedback").textContent="";document.getElementById("check").hidden=false;document.getElementById("next").hidden=true;solved=false;}
+document.getElementById("check").onclick=()=>{if(solved)return;let a=norm(document.getElementById("answer").value);if(!a)return; if(a===norm(qs[i][0])){score+=10;solved=true;document.getElementById("score").textContent=fa(score);document.getElementById("feedback").textContent="آفرین! جواب درست بود 🎉";document.getElementById("feedback").style.color="#26966c";document.getElementById("check").hidden=true;document.getElementById("next").hidden=false;}else{document.getElementById("feedback").textContent="هنوز درست نیست؛ دوباره تلاش کن 🌷";document.getElementById("feedback").style.color="#d45c83";}};
+document.getElementById("next").onclick=()=>{if(i<qs.length-1){i++;render()}else{document.querySelector(".app").innerHTML=`<h1 class="logo">🏆 آفرین!</h1><h2>همه مرحله‌ها تمام شد!</h2><p style="font-size:25px">امتیاز تو: ⭐ ${fa(score)}</p><p>تو قهرمان قندونکی! 🍬</p><button onclick="location.reload()">بازی دوباره 🔄</button>`;}};
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("check").click()});
+render();
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+</script>
+</body></html>
